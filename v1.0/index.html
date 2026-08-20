@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>寓管家 · 房屋租赁管理</title>
+  <meta name="description" content="面向房东的房源、租客、抄表、账单、收据及 Excel 数据管理平台" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">寓</div>
+        <div><strong>寓管家</strong><span>房东管理中心</span></div>
+      </div>
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span>经营总览</button>
+        <button class="nav-item" data-page="properties"><span>▦</span>房源管理</button>
+        <button class="nav-item" data-page="tenants"><span>♙</span>租客管理</button>
+        <button class="nav-item" data-page="billing"><span>¥</span>月度账单</button>
+        <button class="nav-item" data-page="meters"><span>◴</span>水电抄表</button>
+        <button class="nav-item" data-page="receipts"><span>▤</span>收费收据</button>
+        <button class="nav-item" data-page="excel"><span>⇄</span>Excel 数据中心</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="help-card">
+          <span class="help-icon">?</span>
+          <strong>需要帮助？</strong>
+          <p id="storageHelpText">离线打开时保存在浏览器；云端部署后自动安全同步。</p>
+        </div>
+        <button class="account-mini" id="accountButton"><span class="avatar">余</span><span><b>余房东</b><small>万福家园</small></span><i>•••</i></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <div class="read-only-banner" id="readOnlyBanner" hidden>当前为只读账号：可以查看和导出，但不能修改房源、租客、账单或抄表数据。</div>
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="打开菜单">☰</button>
+        <div class="search-box"><span>⌕</span><input id="globalSearch" placeholder="搜索房号、租客或手机号" /><kbd>⌘ K</kbd></div>
+        <div class="top-actions">
+          <div class="month-control"><span>已有月份</span><button type="button" class="month-step" id="previousMonth" title="上一个已有月份">‹</button><select id="dataMonthPicker" aria-label="选择已有数据月份"><option value="2026-08">2026年8月</option></select><button type="button" class="month-step" id="nextMonth" title="下一个已有月份">›</button><button type="button" class="month-delete-button" id="deleteCurrentMonth" title="删除当前月份表单">删除</button><input type="hidden" id="monthPicker" value="2026-08" /></div>
+          <button class="button subtle" id="topImport">导入 Excel</button>
+          <button class="button primary" id="topExport">导出完整备份</button>
+          <button class="cloud-status" id="cloudStatus" type="button" title="查看数据同步状态"><i></i><span>本机模式</span></button>
+        </div>
+      </header>
+
+      <div class="month-generation-notice" id="monthGenerationNotice" hidden><span class="month-generation-icon">＋</span><div><b id="nextMonthNoticeTitle">尚未生成下月表单</b><small id="nextMonthNoticeText">生成后会继承房源、租客、租金和杂费，并结转水电表数。</small></div><button type="button" class="button subtle" id="generateNextMonth">生成下月表单</button></div>
+
+      <main class="main-content">
+        <section class="page active" data-page-view="dashboard">
+          <div class="page-heading split-heading">
+            <div><p class="eyebrow" id="dashboardMonthLabel">2026年8月经营数据</p><h1>您好，余房东</h1><p>万福家园本月账单已生成，本月有 <b id="welcomeDue">6</b> 笔费用待处理。</p></div>
+            <div class="heading-actions"><button class="button subtle" data-go="meters">录入抄表</button><button class="button primary" id="newProperty">＋ 新增房源</button></div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="dashboard-grid">
+            <article class="panel revenue-panel">
+              <div class="panel-head revenue-head"><div><p class="eyebrow">收入趋势</p><h2 id="trendTitle">近6个月收入</h2></div><div class="trend-actions"><div class="trend-segmented" id="trendRange"><button class="active" data-trend-range="6m">近6月</button><button data-trend-range="year">本年度</button><button data-trend-range="years">年度趋势</button></div><select id="trendMeasure"><option value="receivable">应收收入</option><option value="received">实收收入</option></select></div></div>
+              <div class="trend-insights revenue-category-cards"><div class="rent-card" data-revenue-series-card="rent"><span>房租收入</span><strong id="trendRentTotal">—</strong><small id="trendRentShare">—</small></div><div class="water-card" data-revenue-series-card="water"><span>水费收入</span><strong id="trendWaterTotal">—</strong><small id="trendWaterShare">—</small></div><div class="electric-card" data-revenue-series-card="electric"><span>电费收入</span><strong id="trendElectricTotal">—</strong><small id="trendElectricShare">—</small></div><div class="total-card" data-revenue-series-card="total"><span>收入总和</span><strong id="trendGrandTotal">—</strong><small>含房租、水电及其他杂费</small></div></div>
+              <div class="trend-legend-row"><div class="series-filter" id="trendSeriesFilter"><button class="series-toggle active" data-revenue-series="rent"><i class="dot teal"></i><b>房租</b><em>✓</em></button><button class="series-toggle active" data-revenue-series="water"><i class="dot blue"></i><b>水费</b><em>✓</em></button><button class="series-toggle active" data-revenue-series="electric"><i class="dot gold"></i><b>电费</b><em>✓</em></button><button class="series-toggle active" data-revenue-series="total"><i class="dot ink"></i><b>总和</b><em>✓</em></button><button class="series-show-all" id="showAllRevenueSeries">全部显示</button></div><small>点击类别选择要呈现的柱形</small></div>
+              <div class="trend-chart-scroll"><div class="revenue-axis-note" id="revenueAxisNote">左轴：房租/总和（万元）　右轴：水费/电费（元）</div><div class="chart-wrap enhanced-chart"><div class="y-labels" id="revenueYAxis"></div><div class="bar-chart trend-bar-chart" id="revenueChart"></div><div class="y-labels utility-y-labels" id="revenueUtilityYAxis"></div></div></div>
+              <div class="chart-summary"><span id="trendSummaryLabel">近6个月累计应收</span><strong id="sixMonthTotal">—</strong><em id="trendSummaryGrowth">—</em></div>
+            </article>
+
+            <article class="panel occupancy-panel">
+              <div class="panel-head"><div><p class="eyebrow">房源状态</p><h2>出租率</h2></div><button class="text-button" data-go="properties">查看全部 →</button></div>
+              <div class="occupancy-ring" id="occupancyRing"><div><strong>92%</strong><span>已出租</span></div></div>
+              <div class="occupancy-stats" id="occupancyStats"></div>
+              <div class="building-progress" id="buildingProgress"></div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid lower-grid">
+            <article class="panel">
+              <div class="panel-head"><div><p class="eyebrow">本月待办</p><h2>待收账单</h2></div><button class="text-button" data-go="billing">全部账单 →</button></div>
+              <div class="due-list" id="dueList"></div>
+            </article>
+            <article class="panel activity-panel">
+              <div class="panel-head"><div><p class="eyebrow">实时动态</p><h2>近期记录</h2></div><button class="text-button" id="activityRefresh">刷新</button></div>
+              <div class="activity-list" id="activityList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" data-page-view="properties">
+          <div class="page-heading split-heading"><div><p class="eyebrow">资产台账</p><h1>房源管理</h1><p>集中查看万福家园所有房间的出租、欠费和维护状态。</p></div><button class="button primary" id="addProperty">＋ 新增房源</button></div>
+          <div class="toolbar panel"><div class="segmented" id="propertyFilters"><button class="active" data-filter="all">全部 <span></span></button><button data-filter="rented">已出租</button><button data-filter="vacant">空置</button><button data-filter="overdue">有欠费</button></div><div class="toolbar-right"><select id="buildingFilter"><option value="all">全部楼栋</option><option value="A">A 栋</option><option value="B">B 栋</option><option value="63">63号楼</option></select><button class="button subtle" id="propertyViewToggle">▦ 卡片视图</button></div></div>
+          <div class="property-grid" id="propertyGrid"></div>
+        </section>
+
+        <section class="page" data-page-view="tenants">
+          <div class="page-heading split-heading"><div><p class="eyebrow">住户档案</p><h1>租客管理</h1><p>管理联系方式、入住时间、合同期限及关联房间。</p></div><button class="button primary" id="addTenant">＋ 登记租客</button></div>
+          <div class="mini-kpi-row" id="tenantKpis"></div>
+          <article class="panel table-panel tenant-table-panel">
+            <div class="table-toolbar"><div class="table-search"><span>⌕</span><input id="tenantSearch" placeholder="搜索姓名、房号、手机号或标签" /></div><div><select id="tenantTagFilter"><option value="all">全部标签</option></select><select id="tenantStatus"><option value="all">全部状态</option><option value="normal">租住中</option><option value="expiring">即将到期</option><option value="ended">已退租</option></select><button class="button subtle" id="tenantBatchButton">批量操作</button></div></div>
+            <div class="tenant-bulk-bar" id="tenantBulkBar"><div><i>✓</i><span>已选择 <b id="tenantSelectedCount">0</b> 位租客</span></div><div><button class="button subtle" id="bulkAddTag">＋ 添加/移除标签</button><button class="button subtle" id="bulkSetColor">◉ 设置标记颜色</button><button class="button subtle danger-button" id="bulkClearMarks">清除分类标记</button><button class="text-button" id="tenantCancelSelection">取消选择</button></div></div>
+            <div class="table-scroll"><table class="tenant-table"><thead><tr><th class="check-cell"><input type="checkbox" id="tenantSelectAll" title="全选当前结果" /></th><th>租客 / 分类标签</th><th>房号</th><th>联系方式</th><th>月租金</th><th>租期</th><th>合同状态</th><th>本月账单</th><th>标记</th><th>操作</th></tr></thead><tbody id="tenantTableBody"></tbody></table></div><div class="table-footer"><span id="tenantCount">共 0 位租客</span><span>当前显示全部匹配结果</span></div>
+          </article>
+        </section>
+
+        <section class="page" data-page-view="billing">
+          <div class="page-heading split-heading"><div><p class="eyebrow">费用记录</p><h1>月度账单</h1><p>延续《万福家园 8月.xlsm》的计费结构，自动汇总房租、水电和杂费。</p></div><div class="heading-actions"><button class="button subtle" id="batchPaid">批量标记收款</button><button class="button primary" id="billingExport">导出本月 Excel</button></div></div>
+          <article class="panel fee-settings-panel">
+            <div class="fee-settings-head"><div class="fee-settings-icon">费</div><div><b>其他杂费设置</b><small>可批量应用，也可在下方账单表格中逐房间修改</small></div><em id="feeSettingsSummary">支持独立计费</em></div>
+            <div class="fee-settings-grid">
+              <label><span>管理费</span><div class="fee-input"><i>¥</i><input id="defaultManagementFee" type="number" step="0.01" value="0" /></div></label>
+              <label><span>卫生费</span><div class="fee-input"><i>¥</i><input id="defaultHygieneFee" type="number" step="0.01" value="0" /></div></label>
+              <label><span>电视费</span><div class="fee-input"><i>¥</i><input id="defaultTvFee" type="number" step="0.01" value="0" /></div></label>
+              <label><span>网费</span><div class="fee-input"><i>¥</i><input id="defaultInternetFee" type="number" step="0.01" value="0" /></div></label>
+              <label class="custom-fee-label"><span>自定义项目</span><div class="custom-fee-fields"><input id="otherFeeLabel" maxlength="8" value="其他" title="项目名称" /><div class="fee-input"><i>¥</i><input id="defaultOtherFee" type="number" step="0.01" value="0" /></div></div></label>
+              <label><span>应用范围</span><select id="feeScope"><option value="all">全部房间</option><option value="A">仅 A 栋</option><option value="B">仅 B 栋</option><option value="63">仅 63号楼</option></select></label>
+              <button class="button primary" id="applyFeeSettings">应用杂费设置</button>
+            </div>
+          </article>
+          <div class="billing-summary" id="billingSummary"></div>
+          <article class="panel table-panel bill-panel"><div class="table-toolbar"><div class="table-search"><span>⌕</span><input id="billSearch" placeholder="搜索房号或租客" /></div><div><select id="billStatus"><option value="all">全部账单</option><option value="pending">待收款</option><option value="paid">已收款</option><option value="overdue">已逾期</option></select><button class="button subtle" data-go="meters">水电抄表</button></div></div><div class="table-scroll"><table class="wide-table billing-detail-table"><thead><tr><th><input type="checkbox" id="selectAllBills" /></th><th>房号 / 租客</th><th>电费</th><th>水费</th><th>房租</th><th>管理费</th><th>卫生费</th><th>电视费</th><th>网费</th><th id="otherFeeHeader">其他</th><th>应收合计</th><th>状态</th><th></th></tr></thead><tbody id="billTableBody"></tbody></table></div><div class="table-footer"><span id="billCount">共 0 笔账单</span><div class="color-note"><i></i>数据已自动保存</div></div></article>
+        </section>
+
+        <section class="page" data-page-view="meters">
+          <div class="page-heading split-heading"><div><p class="eyebrow" id="meterMonthLabel">2026年8月抄表</p><h1>水电抄表</h1><p>水电单价可批量设置，也可针对每个房间单独调整；修改后费用会立即重新计算。</p></div><div class="heading-actions"><button class="button subtle" id="copyLastMonth">沿用上月读数</button><button class="button primary" id="saveMeters">保存本次抄表</button></div></div>
+          <article class="panel rate-settings-panel">
+            <div class="rate-settings-title"><div class="rate-settings-icon">¥</div><div><span>计费单价设置</span><small>批量应用后仍可在下方表格逐房间修改</small></div><em id="rateSummary">统一计价</em></div>
+            <div class="rate-settings-controls">
+              <label><span>电费单价</span><div class="price-input"><i>¥</i><input id="bulkElectricRate" type="number" min="0" step="0.01" value="1.50" /><b>/ 度</b></div></label>
+              <label><span>水费单价</span><div class="price-input"><i>¥</i><input id="bulkWaterRate" type="number" min="0" step="0.01" value="5.00" /><b>/ 吨</b></div></label>
+              <label><span>应用范围</span><select id="rateScope"><option value="all">全部房间</option><option value="A">仅 A 栋</option><option value="B">仅 B 栋</option><option value="63">仅 63号楼</option></select></label>
+              <button class="button primary" id="applyRates">应用新单价</button>
+            </div>
+          </article>
+          <article class="panel alert-settings-panel">
+            <div class="alert-settings-title"><div class="alert-settings-icon">!</div><div><span>抄表异常标准</span><small>用量超过上限，或本月表数小于上月表数时提醒；不会产生负数费用</small></div><em id="alertRuleSummary">电 &gt; 500度 · 水 &gt; 30吨 · 自动检查表数倒退</em></div>
+            <div class="alert-settings-controls">
+              <label><span>电量异常上限</span><div class="threshold-input"><input id="alertElectricMax" type="number" min="0" step="1" value="500" /><b>度</b></div></label>
+              <label><span>水量异常上限</span><div class="threshold-input"><input id="alertWaterMax" type="number" min="0" step="1" value="30" /><b>吨</b></div></label>
+              <button class="button primary" id="applyAlertSettings">保存异常标准</button>
+            </div>
+          </article>
+          <div class="meter-notice"><span>i</span><div><b>抄表小提示</b><p>本月表数应大于或等于上月表数。切换到新月份时，本月表数会自动结转为下月的上月表数；返回已有月份会恢复原记录。</p></div><strong id="meterProgress">0 / 0 已录入</strong></div>
+          <article class="panel table-panel"><div class="table-toolbar"><div class="segmented" id="meterFilters"><button class="active" data-meter-filter="all">全部房间</button><button data-meter-filter="unfinished">未录入</button><button data-meter-filter="abnormal">用量异常</button></div><div><select id="meterBuilding"><option value="all">全部楼栋</option><option value="A">A 栋</option><option value="B">B 栋</option><option value="63">63号楼</option></select></div></div><div class="table-scroll"><table class="meter-table"><thead><tr><th rowspan="2">房号</th><th colspan="5" class="electric-head">电费（度）</th><th colspan="5" class="water-head">水费（吨）</th><th rowspan="2">本月水电费</th><th rowspan="2">状态</th></tr><tr><th>上月表数</th><th>本月表数</th><th>实用度数</th><th class="rate-column-head">单价</th><th>金额</th><th>上月表数</th><th>本月表数</th><th>实用吨数</th><th class="rate-column-head">单价</th><th>金额</th></tr></thead><tbody id="meterTableBody"></tbody></table></div></article>
+        </section>
+
+        <section class="page" data-page-view="receipts">
+          <div class="page-heading"><p class="eyebrow">收费凭证</p><h1>收费收据</h1><p>按房号生成与原工作簿一致的房租、水、电费专用收据，可打印、保存 PDF 或导出 PNG 图片。</p></div>
+          <div class="receipt-layout">
+            <aside class="panel receipt-settings"><h2>生成收据</h2><label>选择已有月份<select id="receiptMonth"><option value="2026-08">2026年8月</option></select></label><div class="receipt-tenant-filter"><div class="receipt-filter-head"><b>按租客筛选</b><small id="receiptFilterCount">0 位租客</small></div><input id="receiptTenantSearch" placeholder="搜索租客、房号或手机号" /><div class="receipt-filter-grid"><select id="receiptTenantTag"><option value="all">全部标签</option></select><select id="receiptTenantColor"><option value="all">全部颜色</option><option value="none">无标记</option><option value="red">红色</option><option value="orange">橙色</option><option value="yellow">黄色</option><option value="green">绿色</option><option value="blue">蓝色</option><option value="purple">紫色</option></select></div></div><label>选择租客 / 房间<select id="receiptRoom"></select></label><label>开票日期<input type="date" id="receiptDate" value="2026-08-18" /></label><label>收款人<input id="receiptPayee" value="余" /></label><label>横向备注<textarea id="receiptRemark" rows="3" maxlength="180">8月水电费，9月租金</textarea><small class="remark-counter" id="receiptRemarkCount">10 / 180 字</small></label><button class="button primary full" id="printReceipt">打印 / 保存 PDF</button><button class="button receipt-image-button full" id="exportReceiptPng">导出 PNG 图片</button><button class="button subtle full" id="downloadReceiptData">导出本张数据</button></aside>
+            <article class="receipt-paper" id="receiptPaper"></article>
+          </div>
+        </section>
+
+        <section class="page" data-page-view="excel">
+          <div class="page-heading"><p class="eyebrow">数据交换</p><h1>Excel 数据中心</h1><p>支持导入原《万福家园》格式的 .xlsm/.xlsx，也可将网站数据导出为标准 Excel 工作簿。</p></div>
+          <div class="excel-grid">
+            <article class="panel excel-card import-card"><div class="excel-icon">XL</div><div><p class="eyebrow">导入数据</p><h2>从 Excel 恢复或更新</h2><p>导入本网站的“完整备份”可一次恢复所有月份、房源、租客、租金、水电杂费、状态、标签和设置；也兼容原《万福家园》月度表。</p></div><div class="drop-zone" id="dropZone"><span>⇧</span><b>拖放 Excel 文件到这里</b><small>支持 .xlsx、.xlsm，最大 20MB</small><button class="button subtle" id="chooseFile">选择文件</button><input type="file" id="fileInput" accept=".xlsx,.xlsm" hidden /></div></article>
+            <article class="panel excel-card export-card"><div class="excel-icon download">⇩</div><div><p class="eyebrow">导出数据</p><h2>生成可还原的完整 Excel 备份</h2><p>工作簿包含房源、租客、月/年收入汇总，并为每个已知月份生成独立标签：有逐房间数据时导出租金水电杂费明细，只有历史总数时导出月度汇总。</p></div><div class="export-options"><label><input type="checkbox" checked disabled /> 房源信息 <span id="exportRoomCount">0 条</span></label><label><input type="checkbox" checked disabled /> 租客信息 <span id="exportTenantCount">0 条</span></label><label><input type="checkbox" checked disabled /> <b id="exportMonthLabel">全部月份费用与收入汇总</b> <span id="exportBillCount">0 个月</span></label></div><button class="button primary full" id="fullExport">导出完整工作簿</button></article>
+          </div>
+          <article class="panel import-history"><div class="panel-head"><div><p class="eyebrow">操作记录</p><h2>最近导入与导出</h2></div><button class="text-button" id="clearData">恢复示例数据</button></div><div id="dataActivityRows"></div></article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="propertyModal" aria-hidden="true">
+    <div class="modal"><div class="modal-head"><div><p class="eyebrow">房源与住户档案</p><h2 id="modalTitle">新增房源</h2></div><button class="icon-button close-modal">×</button></div><form id="propertyForm"><div class="form-grid"><label>房号<input name="room" required list="roomOptions" placeholder="如：万福A-101" /><datalist id="roomOptions"></datalist></label><label>楼栋<select name="building"><option value="A">A 栋</option><option value="B">B 栋</option><option value="63">63号楼</option></select></label><label>出租状态<select name="status"><option value="rented">已出租</option><option value="vacant">空置</option><option value="maintenance">维护中</option></select></label><label>月租金<input name="rent" type="number" min="0" value="800" /></label><label>租客姓名<input name="tenant" placeholder="空置时可不填" /></label><label>联系电话<input name="phone" placeholder="手机号" /></label><label>合同开始<input name="leaseStart" type="date" /></label><label>合同结束<input name="leaseEnd" type="date" /></label><label class="full-field">备注<textarea name="note" rows="3" placeholder="入住、合同或收费说明"></textarea></label></div><div class="modal-actions"><button type="button" class="button subtle close-modal">取消</button><button type="submit" class="button primary" id="savePropertyButton">保存房源</button></div></form></div>
+  </div>
+
+  <div class="modal-backdrop" id="tenantActionModal" aria-hidden="true">
+    <div class="modal tenant-action-modal"><div class="modal-head"><div><p class="eyebrow">租客分类管理</p><h2 id="tenantActionTitle">批量添加标签</h2></div><button class="icon-button" id="closeTenantAction">×</button></div><div id="tenantActionBody"></div><div class="modal-actions"><button type="button" class="button subtle" id="cancelTenantAction">取消</button><button type="button" class="button primary" id="confirmTenantAction">应用到所选租客</button></div></div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteConfirmModal" aria-hidden="true">
+    <div class="modal delete-confirm-modal"><div class="delete-warning-icon">!</div><p class="eyebrow" id="deleteConfirmType">删除确认</p><h2 id="deleteConfirmTitle">确认删除？</h2><p class="delete-confirm-text" id="deleteConfirmText"></p><div class="delete-impact" id="deleteConfirmImpact"></div><div class="modal-actions"><button type="button" class="button subtle" id="cancelDelete">取消</button><button type="button" class="button danger-primary" id="confirmDelete">确认删除</button></div></div>
+  </div>
+
+  <div class="modal-backdrop" id="cloudAccountModal" aria-hidden="true">
+    <div class="modal cloud-account-modal"><div class="modal-head"><div><p class="eyebrow">账号与数据安全</p><h2>云端管理中心</h2></div><button class="icon-button" id="closeCloudAccount">×</button></div>
+      <div class="cloud-account-summary"><div class="cloud-user-avatar" id="cloudUserAvatar">余</div><div><b id="cloudUserName">余房东</b><small id="cloudUserRole">本机离线模式</small></div><span class="cloud-sync-pill" id="cloudSyncPill">本机保存</span></div>
+      <div class="cloud-action-grid"><button class="button subtle" id="syncCloudNow">立即同步</button><button class="button subtle" id="createServerBackup">创建服务器备份</button><button class="button subtle" id="reloadCloudData">读取云端最新版</button><button class="button subtle danger-button" id="cloudLogout">退出登录</button></div>
+      <div class="cloud-admin-section" id="cloudAdminSection" hidden><div class="cloud-section-head"><div><b>账号与权限</b><small>管理员可创建编辑员或只读账号</small></div></div><form id="cloudUserForm" class="cloud-user-form"><input name="displayName" required placeholder="姓名" /><input name="username" required placeholder="登录账号" /><input name="password" type="password" minlength="8" required placeholder="初始密码（至少8位）" /><select name="role"><option value="editor">编辑员</option><option value="viewer">只读查看</option><option value="admin">管理员</option></select><button class="button primary" type="submit">新增账号</button></form><div class="cloud-user-list" id="cloudUserList"></div>
+      <div class="cloud-security-grid"><section><div class="cloud-section-head"><div><b>服务器备份</b><small>每日自动备份，最多保留60份</small></div></div><div id="cloudBackupList" class="cloud-record-list"></div></section><section><div class="cloud-section-head"><div><b>最近操作记录</b><small>记录登录、保存、备份和账号操作</small></div></div><div id="cloudAuditList" class="cloud-record-list"></div></section></div></div>
+      <p class="cloud-offline-note" id="cloudOfflineNote">当前通过本地文件打开，数据仍保存在这个浏览器中。使用服务器启动后即可启用登录、云端同步、权限、备份和日志。</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span>✓</span><div><b>操作成功</b><small>数据已保存</small></div></div>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="app.js?v=20260819-receipt-png-export"></script>
+</body>
+</html>
