@@ -59,5 +59,3 @@
     loadScript('png-fix.js?v=1.0.0');
   });
 })();
-
-// pages-sync-live-test: 2026-08-20T09:24+08:00
